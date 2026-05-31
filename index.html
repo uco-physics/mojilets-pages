@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MojiLets is a browser-only text cleanup, replacement, and formatting toolkit. No upload, no server processing.">
+    <meta name="referrer" content="no-referrer">
+    <title>MojiLets - Browser Text Toolkit</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="icon" href='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"%3E%3Crect width="64" height="64" rx="12" fill="%230f766e"/%3E%3Cpath d="M14 18h36v6H14zm0 11h27v6H14zm0 11h36v6H14z" fill="white"/%3E%3C/svg%3E'>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Browser-only / GitHub Pages</p>
+        <h1>MojiLets</h1>
+        <p class="lead">長文テキストの特殊文字除去、置換、Unicode正規化、CSV/JSON整形をローカルのブラウザ内だけで処理します。</p>
+      </div>
+      <div class="privacy-panel" aria-label="privacy">
+        <strong>送信なし</strong>
+        <span>アップロード不要。入力内容は外部APIやサーバーへ送信されません。</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel io-panel" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="input-title">Input</h2>
+            <p id="inputStats" class="stats">0 chars / 0 lines</p>
+          </div>
+          <div class="button-row">
+            <button id="sampleButton" type="button">Sample</button>
+            <button id="clearButton" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="inputText" spellcheck="false" placeholder="ここに処理したいテキストを貼り付けます。"></textarea>
+      </section>
+
+      <section class="panel controls-panel" aria-labelledby="controls-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="controls-title">Tools</h2>
+            <p class="stats">選んだ順ではなく、安全な固定順で処理します。</p>
+          </div>
+          <div class="button-row">
+            <button id="runButton" class="primary" type="button">Run</button>
+            <button id="cancelButton" type="button" disabled>Cancel</button>
+          </div>
+        </div>
+
+        <div class="control-grid">
+          <fieldset>
+            <legend>Unicode</legend>
+            <label><input id="normalizeEnabled" type="checkbox" checked> 正規化</label>
+            <select id="normalizeForm">
+              <option value="NFKC" selected>NFKC</option>
+              <option value="NFC">NFC</option>
+              <option value="NFD">NFD</option>
+              <option value="NFKD">NFKD</option>
+              <option value="">None</option>
+            </select>
+            <label><input id="stripInvisible" type="checkbox" checked> 不可視文字を除去</label>
+            <label><input id="stripControls" type="checkbox"> 制御文字も除去</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Whitespace</legend>
+            <label><input id="trimLines" type="checkbox" checked> 行頭/行末空白を削除</label>
+            <label><input id="removeTrailing" type="checkbox" checked> 行末空白を削除</label>
+            <label><input id="collapseSpaces" type="checkbox"> 連続スペースを圧縮</label>
+            <label><input id="tabsToSpaces" type="checkbox"> タブをスペース化</label>
+            <label class="inline-control">Tab size <input id="tabSize" type="number" min="1" max="12" value="2"></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Lines</legend>
+            <select id="newlineMode">
+              <option value="lf" selected>LF</option>
+              <option value="crlf">CRLF</option>
+              <option value="cr">CR</option>
+              <option value="keep">Keep</option>
+            </select>
+            <label><input id="collapseBlankLines" type="checkbox" checked> 連続空行を圧縮</label>
+            <label><input id="dedupeLines" type="checkbox"> 重複行を削除</label>
+            <label><input id="ignoreEmptyDedupe" type="checkbox" checked> 空行は重複対象外</label>
+            <label><input id="sortLines" type="checkbox"> 行をソート</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Replace</legend>
+            <label class="inline-control">Find <input id="findText" type="text" autocomplete="off"></label>
+            <label class="inline-control">Replace <input id="replaceText" type="text" autocomplete="off"></label>
+            <label><input id="regexMode" type="checkbox"> Regex</label>
+            <label><input id="ignoreCase" type="checkbox"> Ignore case</label>
+            <label class="stacked">Bulk rules <textarea id="bulkRules" rows="4" placeholder="検索 => 置換&#10;/\\s+/g =>  "></textarea></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>CSV / JSON</legend>
+            <label class="inline-control">Delimiter <input id="delimiterFrom" type="text" value="," maxlength="4"></label>
+            <label class="inline-control">To <input id="delimiterTo" type="text" value="," maxlength="4"></label>
+            <label><input id="csvTrimCells" type="checkbox"> CSV風セルをtrim</label>
+            <label><input id="csvDropEmptyColumns" type="checkbox"> 空列を削除</label>
+            <label><input id="jsonPretty" type="checkbox"> JSON整形</label>
+            <label><input id="jsonMinify" type="checkbox"> JSON圧縮</label>
+            <label><input id="jsonRelax" type="checkbox"> 末尾カンマ補助</label>
+          </fieldset>
+
+          <fieldset>
+            <legend>View</legend>
+            <label><input id="showInvisible" type="checkbox"> 不可視文字を可視化</label>
+            <label><input id="showDiff" type="checkbox" checked> 変更サマリ表示</label>
+            <label><input id="autoRun" type="checkbox"> 入力後に自動実行</label>
+            <label class="inline-control">Debounce <input id="debounceMs" type="number" min="100" max="3000" step="100" value="600"> ms</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="panel io-panel" aria-labelledby="output-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="output-title">Output</h2>
+            <p id="outputStats" class="stats">0 chars / 0 lines</p>
+          </div>
+          <div class="button-row">
+            <button id="copyButton" type="button">Copy</button>
+            <button id="downloadButton" type="button">Download</button>
+          </div>
+        </div>
+        <textarea id="outputText" spellcheck="false" readonly placeholder="Runすると結果が表示されます。"></textarea>
+      </section>
+
+      <section class="panel report-panel" aria-live="polite">
+        <div class="panel-head">
+          <div>
+            <h2>Report</h2>
+            <p id="statusText" class="stats">Ready</p>
+          </div>
+        </div>
+        <div id="summary" class="summary-grid"></div>
+        <pre id="diagnostics" class="diagnostics"></pre>
+      </section>
+    </main>
+
+    <footer>
+      <span>MojiLets processes text locally in your browser.</span>
+      <a href="https://github.com/uco-physics/mojilets-pages">Source</a>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

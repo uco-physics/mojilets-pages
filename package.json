@@ -1,0 +1,20 @@
+{
+  "name": "mojilets-pages",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Browser-only Japanese text cleanup, replacement, and formatting toolkit for GitHub Pages.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/text-tools.test.mjs",
+    "test:browser": "node tests/browser-smoke.mjs",
+    "check:secrets": "bash scripts/check-secrets.sh",
+    "check:site": "bash scripts/check-site.sh"
+  },
+  "keywords": [
+    "text",
+    "unicode",
+    "github-pages",
+    "browser-only"
+  ],
+  "license": "MIT"
+}
